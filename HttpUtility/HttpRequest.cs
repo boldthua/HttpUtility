@@ -2,6 +2,7 @@
 using Newtonsoft.Json.Linq;
 using System;
 using System.Collections.Generic;
+using System.Diagnostics;
 using System.Linq;
 using System.Linq.Expressions;
 using System.Net.Http;
@@ -78,25 +79,34 @@ namespace HttpUtility
         public async Task<T> Post<T>(string url, object addContent)
         {
             string postUrl = ConbineUrl(url);
+
             try
             {
+                string json = JsonConvert.SerializeObject(addContent);
 
-                StringContent stringContent = new StringContent(JsonConvert.SerializeObject(addContent));
-                HttpResponseMessage message = await client.PostAsync(postUrl, stringContent);
-                if (message.IsSuccessStatusCode)
+                using (StringContent stringContent = new StringContent(
+                    json, Encoding.UTF8, "application/json"))
                 {
-                    string content = await message.Content.ReadAsStringAsync();
-                    if (content == "")
-                        content = message.Headers.Location.ToString();
-                    return JsonConvert.DeserializeObject<T>(content);
+                    using (HttpResponseMessage message =
+                        await client.PostAsync(postUrl, stringContent))
+                    {
+                        string content =
+                            await message.Content.ReadAsStringAsync();
 
+                        if (!message.IsSuccessStatusCode)
+                        {
+                            throw new HttpRequestException(
+                                $"HTTP {(int)message.StatusCode}\n{content}");
+                        }
+
+                        return JsonConvert.DeserializeObject<T>(content);
+                    }
                 }
-                return JsonConvert.DeserializeObject<T>("新增失敗！！");
             }
             catch (Exception ex)
             {
-                Console.WriteLine(ex.ToString());
-                throw ex;
+                Debug.WriteLine(ex.ToString());
+                throw;
             }
         }
 
