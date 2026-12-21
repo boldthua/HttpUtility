@@ -212,7 +212,10 @@ namespace HttpUtility
                 StringContent stringContent = new StringContent(JsonConvert.SerializeObject(input));
                 HttpResponseMessage message = await client.PostAsync(postUrl, stringContent);
 
-                return message.Headers.Location.ToString();
+                if(input == null)
+                    return message.Headers.ToString();
+                else
+                    return message.Headers.Location.ToString();
             }
             catch (Exception ex)
             {
