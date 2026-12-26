@@ -209,8 +209,16 @@ namespace HttpUtility
             try
             {
 
-                StringContent stringContent = new StringContent(JsonConvert.SerializeObject(input));
-                HttpResponseMessage message = await client.PostAsync(postUrl, stringContent);
+                string json = JsonConvert.SerializeObject(input);
+
+                StringContent stringContent = new StringContent(json);
+
+                bool isNull = stringContent == null;
+
+                string content = await stringContent.ReadAsStringAsync();
+
+                HttpResponseMessage message =
+                    await client.PostAsync(postUrl, stringContent);
 
                 if(input == null)
                     return message.Headers.ToString();
