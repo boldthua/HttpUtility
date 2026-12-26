@@ -208,17 +208,19 @@ namespace HttpUtility
             string postUrl = ConbineUrl(lastUrl);
             try
             {
+                StringContent stringContent = null;
 
-                string json = JsonConvert.SerializeObject(input);
-
-                StringContent stringContent = new StringContent(json);
-
-                bool isNull = stringContent == null;
-
-                string content = await stringContent.ReadAsStringAsync();
+                if (input != null)
+                {
+                    stringContent = new StringContent(
+                        JsonConvert.SerializeObject(input),
+                        Encoding.UTF8,
+                        "application/json");
+                }
 
                 HttpResponseMessage message =
                     await client.PostAsync(postUrl, stringContent);
+
                 string result = await message.Content.ReadAsStringAsync();
 
                 if (input == null)
