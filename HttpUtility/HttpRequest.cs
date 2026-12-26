@@ -219,8 +219,9 @@ namespace HttpUtility
 
                 HttpResponseMessage message =
                     await client.PostAsync(postUrl, stringContent);
+                string result = await message.Content.ReadAsStringAsync();
 
-                if(input == null)
+                if (input == null)
                     return message.Headers.ToString();
                 else
                     return message.Headers.Location.ToString();
